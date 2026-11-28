@@ -35,10 +35,13 @@
 #recommendations-dialog>.close-button{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:1px solid #ffffffbd;border-radius:50%;background:#ffffffba;color:#46525c;font-size:23px}
 #recommendations-dialog h2{margin:0 48px 8px 0;font-size:27px;line-height:1.2;letter-spacing:-.035em}
 #recommendations-dialog .recommendations-heading>p{font-size:16px}
-#recommendations-dialog .recommendations-list{margin-top:24px}
+#recommendations-dialog .recommendations-list{margin-top:24px;align-items:flex-start}
 #recommendations-dialog .recommendations-list>li:only-child{grid-column:1/-1;width:100%;max-width:400px;margin-inline:auto}
 #recommendations-dialog .recommendation-cta{background:var(--green);color:white}
-#recommendations-dialog .recommendation-card{box-shadow:none}
+#recommendations-dialog .recommendation-card{height:auto;box-shadow:none}
+#recommendations-dialog .recommendation-body{flex:none}
+#recommendations-dialog .recommendation-facts{margin-bottom:8px}
+#recommendations-dialog .recommendation-price{margin:0 0 12px}
 .recommendations-continue{display:block;min-height:44px;margin:19px auto 0;padding:10px 15px;border:0;border-radius:12px;background:transparent;color:#106c3f;font:600 15px/1.4 var(--ui-font,var(--sans));transition:background .2s ease,transform .2s ease}
 .recommendations-continue:hover{background:#ffffffa8;transform:translateY(-1px)}
 .recommendations-exit{display:block;min-height:40px;margin:0 auto;padding:8px 15px;border:0;border-radius:12px;background:transparent;color:#59616b;font:500 14px/1.4 var(--ui-font,var(--sans));text-decoration:underline;text-underline-offset:3px}
