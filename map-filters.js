@@ -4,7 +4,7 @@
  const currency=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
  const compact=value=>value>=1000000?'R$ '+(value/1000000).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+(value/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil';
  const icon=paths=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths+'</svg>';
- const icons={price:icon('<path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/>'),bedrooms:icon('<path d="M3 18V7m0 7h18v4M3 11h18v7M6 11V7h5v4m2 0V7h5v4M3 18v3m18-3v3"/>'),type:icon('<path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/>')};
+ const icons={price:icon('<path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/>'),bedrooms:window.PropertyFacts.icon('bed'),type:icon('<path d="m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"/>')};
  const titles={price:'Valor do imóvel',bedrooms:'Quartos',type:'Tipo de imóvel'};
  const toolbar=document.createElement('div');toolbar.className='map-filter-toolbar';toolbar.setAttribute('aria-label','Filtros dos imóveis');
  toolbar.innerHTML=Object.keys(titles).map(key=>'<button type="button" class="map-filter-trigger" data-map-filter="'+key+'" aria-haspopup="dialog" aria-expanded="false">'+icons[key]+'<span></span>'+icon('<path d="m7 10 5 5 5-5"/>')+'</button>').join('')+'<button type="button" class="map-filter-clear" hidden>Limpar filtros</button>';
