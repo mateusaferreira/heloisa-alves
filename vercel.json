@@ -1,29 +1,50 @@
 {
-  "headers": [
-    {
-      "source": "/gestao/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://heloisa-alves.vercel.app data: blob:; connect-src 'self' https://vuvrypwnsoythknrwogg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-        }
-      ]
+  "functions": {
+    "api/site.js": {
+      "maxDuration": 30
     }
+  },
+  "routes": [
+    {
+      "src": "^/gestao/(.*)$",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://heloisa-alves.vercel.app https://vuvrypwnsoythknrwogg.supabase.co https://tile.openstreetmap.org data: blob:; connect-src 'self' https://vuvrypwnsoythknrwogg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/$",
+      "dest": "/api/site?route=/"
+    },
+    {
+      "src": "^/index\\.html$",
+      "dest": "/api/site?route=/"
+    },
+    {
+      "src": "^/imoveis/?$",
+      "dest": "/api/site?route=/imoveis/"
+    },
+    {
+      "src": "^/imoveis/index\\.html$",
+      "dest": "/api/site?route=/imoveis/"
+    },
+    {
+      "src": "^/imoveis/([a-z0-9-]+)/?(?:index\\.html)?$",
+      "dest": "/api/site?route=/imoveis/$1/"
+    },
+    {
+      "src": "^/(sitemap\\.xml|property-catalog\\.js|property-map-data\\.js|llms\\.txt)$",
+      "dest": "/api/site?route=/$1"
+    },
+    {
+      "handle": "filesystem"
+    }
+  ],
+  "regions": [
+    "gru1"
   ]
 }
