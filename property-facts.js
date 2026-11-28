@@ -11,7 +11,7 @@
   };
   const icon=kind=>{const profile=kind==='bed'||kind==='car';return '<svg class="fact-icon'+(profile?' fact-icon-'+kind:'')+'" viewBox="0 0 '+(profile?'32 32':'24 24')+'" aria-hidden="true">'+paths[kind]+'</svg>';};
   const entries=p=>[
-    {kind:'area',label:'Metragem',value:p.area,text:number.format(p.area)+' m²',description:(p.areaLabel||'Metragem')+': '+number.format(p.area)+' m²'},
+    {kind:'area',label:'Metragem',value:p.area,text:number.format(Math.trunc(p.area))+' m²',description:(p.areaLabel||'Metragem')+': '+number.format(p.area)+' m²'},
     {kind:'bed',label:'Quartos',value:p.bedrooms,text:String(p.bedrooms),description:p.bedrooms+' '+(p.bedrooms===1?'quarto':'quartos')},
     {kind:'bath',label:'Banheiros',value:p.bathrooms,text:String(p.bathrooms),description:p.bathrooms+' '+(p.bathrooms===1?'banheiro':'banheiros')},
     {kind:'car',label:'Vagas',value:p.parking,text:String(p.parking),description:p.parking+' '+(p.parking===1?'vaga':'vagas')}
