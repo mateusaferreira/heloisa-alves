@@ -17,7 +17,9 @@
   panel.before(placeholder);
   const fullscreen=document.createElement('dialog');fullscreen.className='home-map-dialog'+(propertyMode?' property-map-dialog':'');fullscreen.setAttribute('aria-label','Buscar imóveis no mapa');document.body.append(fullscreen);
   const backButton=document.createElement('button');backButton.type='button';backButton.className='map-back-to-list';backButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>'+(propertyMode?'Voltar ao imóvel':'Voltar para a lista')+'</span>';panel.prepend(backButton);
+  const desktopList=()=>propertyMode&&fullscreen.open&&!mobile.matches;
   function mapFitOptions(maxZoom){
+    if(desktopList())return {paddingTopLeft:[65,75],paddingBottomRight:[65,45],maxZoom,animate:false};
     return fullscreen.open?{paddingTopLeft:[45,mobile.matches?130:120],paddingBottomRight:[45,(selection.hidden?0:selection.offsetHeight)+65],maxZoom,animate:false}:{paddingTopLeft:[55,45],paddingBottomRight:[55,45],maxZoom,animate:false};
   }
   function syncFullscreen(){
@@ -39,17 +41,18 @@
   backButton.onclick=returnToList;
   fullscreen.addEventListener('cancel',event=>{event.preventDefault();returnToList();});
   fullscreen.addEventListener('close',()=>{if(active&&(mobile.matches||propertyMode)&&!fullscreen.open)returnToList();});
-  fullscreen.addEventListener('click',event=>{const link=event.target.closest('.map-property-card');if(propertyMode&&link&&new URL(link.href).pathname===location.pathname&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();returnToList();}});
+  fullscreen.addEventListener('click',event=>{const link=event.target.closest('a.map-property-card,a.map-property-open');if(propertyMode&&link&&new URL(link.href,location.href).pathname===location.pathname&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();returnToList();}});
   window.addEventListener('popstate',()=>{closeChildFilters();if(history.state?.homeMapFullscreen&&(mobile.matches||propertyMode)){if(!active)setView('map');}else if(fullscreen.open)setView('list');});
   mobile.addEventListener('change',()=>{if(zoomControl){if(mobile.matches)zoomControl.remove();else zoomControl.addTo(map);}syncFullscreen();});
   function loadLibrary(){return window.PropertyMapLibrary.load();}
   function highlight(group){for(const entry of markers){entry.marker.getElement()?.classList.toggle('is-selected',entry.group===group);entry.marker.setZIndexOffset(entry.group===group?1000:0);}}
   let deckSignature='',deckTimer,deckTarget=null,centerToken=0;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  function propertyCard(id){
+  function propertyCard(id,sidebar=false){
     const p=catalog.get(id),place=locations.get(id);
     const title=p.id.startsWith('casa-terra')?'Casa Terra Bonita':p.id.startsWith('casa-jardim')?'Casa Jardim Itatiaia 2':p.title;
     const facts=window.PropertyFacts.inline(p),street=window.PropertyFacts.street(p),savings=window.PropertyFacts.savings(p);
+    if(sidebar)return `<article class="map-property-card map-sidebar-card">${savings}<button type="button" class="map-sidebar-select" data-map-select="${escape(id)}" aria-label="Selecionar ${escape(title)} no mapa" aria-pressed="${selected===id}"><img src="${escape(p.image)}" alt="${escape(p.imageAlt)}" width="128" height="100" draggable="false" loading="lazy"><span class="map-property-copy"><strong>${escape(title)}${p.occupied?' · locado':''}</strong><span class="map-property-street property-card-street">${street}</span><span>${escape(p.neighborhood)}</span><span class="map-property-facts property-card-facts">${facts}</span></span></button><b class="map-sidebar-price">${money(p.price)}</b><a class="map-property-open" href="${escape(p.url)}">Ver imóvel</a></article>`;
     return `<a class="map-property-card" href="${escape(p.url)}">${savings}<img src="${escape(p.image)}" alt="${escape(p.imageAlt)}" width="128" height="100" draggable="false"><span class="map-property-copy"><strong>${escape(title)}${p.occupied?' · locado':''}</strong><span class="map-property-street property-card-street">${street}</span><span>${escape(p.neighborhood)}</span><span class="map-property-facts property-card-facts">${facts}</span><b>${money(p.price)}</b></span><span class="map-property-open">Ver imóvel</span></a>`;
   }
   function centerProperty(id){
@@ -61,15 +64,17 @@
     map.panTo([place.lat,place.lng],{animate:!reducedMotion.matches,duration:.35});
   }
   function carousel(id,scrollToCard){
-    const ids=visibleIds.filter(key=>catalog.has(key)&&locations.has(key)),signature=ids.join('|');
+    const vertical=desktopList(),ids=visibleIds.filter(key=>catalog.has(key)&&locations.has(key)),signature=(vertical?'vertical:':'horizontal:')+ids.join('|');
     selection.classList.add('is-carousel');
+    selection.classList.toggle('is-desktop-list',vertical);
     if(signature!==deckSignature||!selection.querySelector('.map-card-track')){
       clearTimeout(deckTimer);deckTarget=null;deckSignature=signature;
-      selection.innerHTML=`<p class="map-card-counter" role="status" aria-live="polite"></p><div class="map-card-track" tabindex="0" role="region" aria-roledescription="carrossel" aria-label="Imóveis no mapa. Deslize ou use as setas para trocar de imóvel.">${ids.map((key,index)=>`<div class="map-card-slide" data-map-slide="${escape(key)}" role="group" aria-roledescription="slide" aria-label="${index+1} de ${ids.length}">${propertyCard(key)}</div>`).join('')}</div>`;
+      const counter='<p class="map-card-counter" role="status" aria-live="polite"></p>';
+      selection.innerHTML=(vertical?'<div class="map-list-heading"><h2>Imóveis no mapa</h2>'+counter+'</div>':counter)+`<div class="map-card-track" tabindex="0" role="region" aria-roledescription="${vertical?'lista':'carrossel'}" aria-label="${vertical?'Imóveis encontrados no mapa':'Imóveis no mapa. Deslize ou use as setas para trocar de imóvel.'}">${ids.map((key,index)=>`<div class="map-card-slide" data-map-slide="${escape(key)}" role="group" aria-roledescription="${vertical?'imóvel':'slide'}" aria-label="${index+1} de ${ids.length}">${propertyCard(key,vertical)}</div>`).join('')}${vertical&&!ids.length?'<p class="map-list-empty">Nenhum imóvel encontrado. Altere os filtros para ver outras opções.</p>':''}</div>`;
       const track=selection.querySelector('.map-card-track');
       track.dataset.count=String(ids.length);
       const settle=()=>{
-        if(!fullscreen.open||!track.isConnected)return;
+        if(vertical||!ids.length||!fullscreen.open||!track.isConnected)return;
         if(deckTarget!==null){if(Math.abs(track.scrollLeft-deckTarget)>2)return;deckTarget=null;}
         const pad=parseFloat(getComputedStyle(track).paddingLeft)||0;
         const nearest=[...track.children].reduce((best,slide)=>Math.abs(slide.offsetLeft-pad-track.scrollLeft)<Math.abs(best.offsetLeft-pad-track.scrollLeft)?slide:best);
@@ -80,18 +85,19 @@
       track.addEventListener('pointerdown',()=>{deckTarget=null;},{passive:true});
       track.addEventListener('touchstart',()=>{deckTarget=null;},{passive:true});
       track.addEventListener('wheel',()=>{deckTarget=null;},{passive:true});
+      track.addEventListener('click',event=>{const button=event.target.closest('[data-map-select]');if(!vertical||!button)return;const key=button.dataset.mapSelect;selectProperty(key,groups.find(group=>group.ids.includes(key)),true,'sidebar');});
       track.addEventListener('keydown',event=>{
-        if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-        event.preventDefault();const current=ids.indexOf(selected),index=event.key==='Home'?0:event.key==='End'?ids.length-1:Math.max(0,Math.min(ids.length-1,current+(event.key==='ArrowRight'?1:-1)));
+        if(!ids.length||!(vertical?['ArrowUp','ArrowDown','Home','End']:['ArrowLeft','ArrowRight','Home','End']).includes(event.key))return;
+        event.preventDefault();const current=ids.indexOf(selected),index=event.key==='Home'?0:event.key==='End'?ids.length-1:Math.max(0,Math.min(ids.length-1,current+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1)));
         const key=ids[index];selectProperty(key,groups.find(g=>g.ids.includes(key)),true,'keyboard');
       });
       scrollToCard=true;
     }
-    const track=selection.querySelector('.map-card-track'),slides=[...track.children],index=ids.indexOf(id);
-    const counter=selection.querySelector('.map-card-counter'),label=ids.length===1?'1 imóvel encontrado':`${index+1} de ${ids.length} imóveis · Deslize para ver mais`;
+    const track=selection.querySelector('.map-card-track'),slides=[...track.querySelectorAll('.map-card-slide')],index=ids.indexOf(id);
+    const counter=selection.querySelector('.map-card-counter'),label=vertical?(ids.length===1?'1 imóvel encontrado':`${ids.length} imóveis encontrados`):ids.length===1?'1 imóvel encontrado':`${index+1} de ${ids.length} imóveis · Deslize para ver mais`;
     if(counter.textContent!==label)counter.textContent=label;
-    for(const slide of slides){const current=slide.dataset.mapSlide===id;slide.classList.toggle('is-current',current);if(current)slide.querySelector('a').setAttribute('aria-current','true');else slide.querySelector('a').removeAttribute('aria-current');}
-    if(scrollToCard&&index>=0){const pad=parseFloat(getComputedStyle(track).paddingLeft)||0;deckTarget=Math.max(0,Math.min(track.scrollWidth-track.clientWidth,slides[index].offsetLeft-pad));track.scrollTo({left:deckTarget,behavior:reducedMotion.matches?'auto':'smooth'});}
+    for(const slide of slides){const current=slide.dataset.mapSlide===id;slide.classList.toggle('is-current',current);slide.querySelector('[data-map-select]')?.setAttribute('aria-pressed',String(current));if(current)slide.querySelector('a').setAttribute('aria-current','true');else slide.querySelector('a').removeAttribute('aria-current');}
+    if(scrollToCard&&index>=0){if(vertical){const pad=parseFloat(getComputedStyle(track).paddingTop)||0;track.scrollTo({top:Math.max(0,slides[index].offsetTop-pad),behavior:reducedMotion.matches?'auto':'smooth'});}else{const pad=parseFloat(getComputedStyle(track).paddingLeft)||0;deckTarget=Math.max(0,Math.min(track.scrollWidth-track.clientWidth,slides[index].offsetLeft-pad));track.scrollTo({left:deckTarget,behavior:reducedMotion.matches?'auto':'smooth'});}}
   }
   function selectProperty(id,group,pan=false,source='control'){
     const p=catalog.get(id),place=locations.get(id);if(!p||!place)return;
@@ -100,7 +106,7 @@
     if(fullscreen.open){
       if(changed&&source!=='render')render(false);
       group=groups.find(g=>g.ids.includes(id));currentGroup=group;highlight(group);
-      selection.hidden=false;carousel(id,source!=='swipe'&&source!=='render');
+      selection.hidden=false;carousel(id,source!=='swipe'&&source!=='render'&&source!=='sidebar');
       if(pan)centerProperty(id);
       return;
     }
@@ -142,7 +148,7 @@
       marker.on('click',()=>{selectProperty(group.ids.includes(selected)?selected:group.ids[0],group,fullscreen.open&&group.sites===1);if(group.sites>1){blocked=true;map.fitBounds(group.ids.map(id=>{const p=locations.get(id);return[p.lat,p.lng];}),mapFitOptions(17));blocked=false;}});markers.push({marker,group});
     }
     const chosen=groups.find(g=>g.ids.includes(selected))||groups.find(g=>g.ids.includes('maison-giverny'))||groups[0];
-    if(chosen)selectProperty(chosen.ids.includes(selected)?selected:chosen.ids[0],chosen,false,'render');else{selection.hidden=true;selected=null;currentGroup=null;}
+    if(chosen)selectProperty(chosen.ids.includes(selected)?selected:chosen.ids[0],chosen,false,'render');else{selected=null;currentGroup=null;selection.hidden=!desktopList();if(desktopList())carousel(null,false);}
     state.hidden=groups.length>0;state.textContent=groups.length?'':'Nenhum imóvel nesta busca. Altere os filtros para ver outras opções.';
     if(resetView&&groups.length){blocked=true;map.invalidateSize({pan:false});map.fitBounds(visibleIds.map(id=>locations.get(id)).filter(Boolean).map(p=>[p.lat,p.lng]),mapFitOptions(16));blocked=false;areaButton.hidden=true;}
   }

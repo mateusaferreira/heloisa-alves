@@ -9,7 +9,7 @@
  const toolbar=document.createElement('div');toolbar.className='map-filter-toolbar';toolbar.setAttribute('aria-label','Filtros dos imóveis');
  toolbar.innerHTML=Object.keys(titles).map(key=>'<button type="button" class="map-filter-trigger" data-map-filter="'+key+'" aria-haspopup="dialog" aria-expanded="false">'+icons[key]+'<span></span>'+icon('<path d="m7 10 5 5 5-5"/>')+'</button>').join('')+'<button type="button" class="map-filter-clear" hidden>Limpar filtros</button>';
  const clear=toolbar.querySelector('.map-filter-clear'),triggers=[...toolbar.querySelectorAll('[data-map-filter]')];
- const compactTrigger=document.createElement('button');compactTrigger.type='button';compactTrigger.className='map-filter-compact';compactTrigger.hidden=true;compactTrigger.dataset.mapFilter=propertyMode?'price':'all';compactTrigger.setAttribute('aria-haspopup','dialog');compactTrigger.setAttribute('aria-expanded','false');
+ const compactTrigger=document.createElement('button');compactTrigger.type='button';compactTrigger.className='map-filter-compact';compactTrigger.hidden=true;compactTrigger.dataset.mapFilter='all';compactTrigger.setAttribute('aria-haspopup','dialog');compactTrigger.setAttribute('aria-expanded','false');
  compactTrigger.innerHTML=icon('<path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>')+'<span>Filtros</span><span class="map-filter-badge" aria-hidden="true" hidden></span>';
  const summary=document.createElement('p');summary.className='map-filter-summary';summary.hidden=true;summary.setAttribute('aria-live','polite');
  panel.querySelector('.map-back-to-list').after(compactTrigger,summary);
@@ -27,10 +27,10 @@
  const normalizeText=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
  function countMatches(filters){const terms=normalizeText(document.querySelector('#property-search')?.value||'').split(/\s+/).filter(Boolean);return catalog.filter(p=>{const card=document.querySelector('[data-home-property] a[href="'+p.url+'"]')?.closest('[data-home-property]');return model.matches(p,filters)&&terms.every(term=>normalizeText(card?.dataset.search||'').includes(term));}).length;}
  function placeToolbar(){
-  const compactMap=mobile.matches&&mapActive,filtered=hasFilters(model.get());
+  const compactMap=mapActive&&(mobile.matches||propertyMode),filtered=hasFilters(model.get());
   if((mobile.matches&&mapActive)||propertyMode)panel.querySelector('.map-canvas-wrap').prepend(toolbar);else searchRow?.append(toolbar);
-  toolbar.hidden=!propertyMode||compactMap||!mapActive;
-  compactTrigger.hidden=!compactMap;summary.hidden=!compactMap||!filtered;panel.classList.toggle('has-filter-summary',compactMap&&filtered);
+  toolbar.hidden=true;
+  compactTrigger.hidden=!compactMap;summary.hidden=!mobile.matches||!compactMap||!filtered;panel.classList.toggle('has-filter-summary',mobile.matches&&compactMap&&filtered);
   searchRow?.classList.toggle('has-filters-toolbar',toolbar.parentNode===searchRow&&!toolbar.hidden);
   document.body.classList.toggle('has-browse-filters',!propertyMode);
   document.body.classList.toggle('map-filters-active',mapActive);
@@ -52,7 +52,7 @@
   catch(exception){error.textContent=exception.message;error.hidden=false;apply.disabled=true;max.setAttribute('aria-invalid','true');}
  }
  function layoutDialog(){
-  if(mobile.matches&&mapActive)opener=compactTrigger;else if(!mobile.matches&&opener===compactTrigger)opener=propertyMode?triggers.find(button=>button.dataset.mapFilter===field):browseTrigger;
+  if(mobile.matches&&mapActive)opener=compactTrigger;
   dialog.classList.toggle('is-mobile',mobile.matches);
   dialog.classList.toggle('is-unified',field==='all');
   dialog.querySelector('h2').textContent=mobile.matches||field==='all'?'Filtrar imóveis':titles[field];
