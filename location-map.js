@@ -14,7 +14,7 @@
     try {
       if (!point || !property) throw new Error('Localização indisponível');
       const L = await window.PropertyMapLibrary.load();
-      map = L.map(host, {scrollWheelZoom:true, touchZoom:true, zoomControl:false, attributionControl:true}).setView([point.lat, point.lng], 17);
+      map = L.map(host, {scrollWheelZoom:true, touchZoom:true, zoomControl:false, attributionControl:true}).setView([point.lat, point.lng], 16);
       L.control.zoom({position:'topright'}).addTo(map);
       L.tileLayer(window.PROPERTY_MAP_TILES || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
