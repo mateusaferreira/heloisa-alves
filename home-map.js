@@ -42,11 +42,7 @@
   fullscreen.addEventListener('click',event=>{const link=event.target.closest('.map-property-card');if(propertyMode&&link&&new URL(link.href).pathname===location.pathname&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();returnToList();}});
   window.addEventListener('popstate',()=>{closeChildFilters();if(history.state?.homeMapFullscreen&&(mobile.matches||propertyMode)){if(!active)setView('map');}else if(fullscreen.open)setView('list');});
   mobile.addEventListener('change',()=>{if(zoomControl){if(mobile.matches)zoomControl.remove();else zoomControl.addTo(map);}syncFullscreen();});
-  function loadLibrary(){
-    if(window.L)return Promise.resolve();
-    if(!loadPromise)loadPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/vendor/leaflet/leaflet.js';script.onload=()=>window.L?resolve():reject();script.onerror=reject;document.head.append(script);});
-    return loadPromise;
-  }
+  function loadLibrary(){return window.PropertyMapLibrary.load();}
   function highlight(group){for(const entry of markers){entry.marker.getElement()?.classList.toggle('is-selected',entry.group===group);entry.marker.setZIndexOffset(entry.group===group?1000:0);}}
   let deckSignature='',deckTimer,deckTarget=null,centerToken=0;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
