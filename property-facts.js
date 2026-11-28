@@ -19,7 +19,10 @@
   const inline=p=>entries({...p,area:Math.trunc(p.area)}).map(f=>'<span class="property-fact" data-fact="'+f.kind+'" role="group" aria-label="'+escape(f.description)+'">'+icon(f.kind)+'<strong>'+escape(f.text)+'</strong></span>').join('');
   const summary=p=>{
     const primary=entries(p).map(f=>'<div class="summary-fact" title="'+escape(f.description)+'"><span class="metric-label">'+f.label+'</span><span class="metric-value">'+icon(f.kind)+'<strong>'+escape(f.text)+'</strong></span></div>').join('');
-    const extra=(p.extraFacts||[]).filter(f=>f.label&&f.value).map(f=>'<div class="supplementary-fact"><span class="metric-label">'+escape(f.label)+'</span><span class="metric-value">'+icon(f.kind)+'<strong>'+escape(f.value)+'</strong></span></div>').join('');
+    const extra=(p.extraFacts||[]).filter(f=>f.label&&f.value).map(f=>{
+      const value=f.kind==='total'?String(f.value).replace(/,\d+(?=\s*m²)/,''):f.value;
+      return '<div class="supplementary-fact"><span class="metric-label">'+escape(f.label)+'</span><span class="metric-value">'+icon(f.kind)+'<strong>'+escape(value)+'</strong></span></div>';
+    }).join('');
     return primary+(extra?'<div class="summary-extras">'+extra+'</div>':'');
   };
   const street=p=>p.streetName?icon('pin')+'<span>'+escape(p.streetName)+'</span>':'';
