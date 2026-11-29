@@ -12,7 +12,7 @@
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://heloisa-alves.vercel.app https://vuvrypwnsoythknrwogg.supabase.co https://tile.openstreetmap.org data: blob:; connect-src 'self' https://vuvrypwnsoythknrwogg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://heloisa-alves.vercel.app https://vuvrypwnsoythknrwogg.supabase.co https://tile.openstreetmap.org https://www.chavesnamao.com.br https://*.chavesnamao.com.br data: blob:; connect-src 'self' https://vuvrypwnsoythknrwogg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       },
       "continue": true
     },
