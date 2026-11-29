@@ -46,5 +46,32 @@
   ],
   "regions": [
     "gru1"
+  ],
+  "headers": [
+    {
+      "source": "/gestao/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://heloisa-alves.vercel.app https://vuvrypwnsoythknrwogg.supabase.co https://tile.openstreetmap.org https://resizedimgs.vivareal.com https://www.chavesnamao.com.br https://*.chavesnamao.com.br data: blob:; connect-src 'self' https://vuvrypwnsoythknrwogg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    }
   ]
 }
